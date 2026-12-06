@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-theme="auto" data-accent="peach">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lumi · your cozy video companion</title>
+  <meta name="description" content="Drop a video, a link or some subtitles. Lumi watches it for you and gives you chapters, summaries and answers.">
+  <meta name="theme-color" content="#fff6ec">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div id="sky" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="brand" href="#/" aria-label="Lumi home">
+      <span class="brand-mark" id="brandMark"></span>
+      <span class="brand-name">Lumi</span>
+    </a>
+    <div class="top-right">
+      <button class="status-pill" id="statusPill" data-state="starting" aria-label="Lumi status, open settings">
+        <span class="dot"></span><span class="txt">Waking up…</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" aria-label="Switch day and night" title="Day / night">
+        <svg viewBox="0 0 24 24" class="i-sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+        <svg viewBox="0 0 24 24" class="i-moon"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z"/></svg>
+      </button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 1.9 1.5a7.6 7.6 0 0 0 0 3l-1.9 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+  <main id="view" class="view" tabindex="-1"></main>
+
+  <footer class="foot">Made with 🌸 · everything stays on your machine unless you connect a remote GPU</footer>
+
+  <div id="scrim" class="scrim" hidden></div>
+  <aside id="drawer" class="drawer" aria-hidden="true" aria-label="Settings"></aside>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="confetti" aria-hidden="true"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

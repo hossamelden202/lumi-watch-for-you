@@ -1,0 +1,42 @@
+# Start with ./start.sh (Mac/Linux) or start.bat (Windows): it asks how Lumi should think, then runs this file.
+# Or directly: `docker compose up -d` (remote GPU, nothing heavy) / `docker compose --profile ollama up -d` (local Ollama)
+name: lumi
+
+services:
+  ollama:                                   # only started for the local options (profile "ollama")
+    profiles: ["ollama"]
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+      OLLAMA_CONTEXT_LENGTH: "8192"         # room for long transcripts (the default is much smaller)
+    volumes:
+      - ollama:/root/.ollama                # models are downloaded once and kept
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  lumi:                                     # the app (web UI + API)
+    build: .
+    restart: unless-stopped
+    user: "${LUMI_UID:-0}:${LUMI_GID:-0}"  # start.sh sets your own ids, so ./data is never root-owned
+    ports:
+      - "${LUMI_PORT:-8080}:8080"
+    environment:
+      LUMI_MODE: ${LUMI_MODE:-remote}       # remote | local
+      LUMI_REMOTE_URL: ${LUMI_REMOTE_URL:-}
+      LUMI_MODEL: ${LUMI_MODEL:-qwen2.5:3b}
+      LUMI_EMBED_MODEL: ${LUMI_EMBED_MODEL:-bge-m3}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      WHISPER_MODEL: ${WHISPER_MODEL:-}
+      HOME: /data
+      HF_HOME: /data/hf
+    volumes:
+      - ./data:/data                        # your shelf, settings and (optional) cookies.txt live here
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # lets Lumi reach an Ollama installed on your host, if you prefer
+
+volumes:
+  ollama:

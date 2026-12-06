@@ -1,0 +1,20 @@
+o an AI transcription tool and export the result as plain text.
+
+Quick Ways to Get a .txt Transcript
+
+• Browser AI tools: Use TranscribTxt (first 30 minutes free), Any2Text (first 15 minutes free, exports .txt), or Transcriptly (supports audio, video, and YouTube links with .txt export).
+• Open-source / local: Run Whisper AI on your own computer or via Google Colab to transcribe files privately and save them as .txt with no minute caps.
+
+How to Do It
+
+1. Upload your audio/video file (like MP3, WAV, or MP4) or paste a public link.
+2. Pick the spoken language and start transcription.
+3. Fix any names, technical terms, or punctuation in the text editor.
+4. Choose TXT (plain text) as the download format.
+
+What to Watch For
+
+• Clean audio wins: Background noise, overlapping speakers, or heavy accents lower accuracy.
+• Timestamps vs. clean text: Some tools include timestamps or speaker labels, which you may want to remove if you just want plain paragraphs.
+• Privacy: Check a site's retention policy before uploading sensitive recordings.
+If you share your audio, video, or text here—or tell me what you're trying to transcribe—I can help clean it up, format it as .txt, or suggest the be
