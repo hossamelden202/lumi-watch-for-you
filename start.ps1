@@ -1,9 +1,21 @@
 # Lumi launcher for Windows: asks how Lumi should think, remembers your answer, and starts Docker.
-#   start.bat                 ask me
+#   start.bat                 ask me (menu)
 #   start.bat remote [link]   remote GPU (Kaggle / Colab / cloud)   <- default
-#   start.bat 3b              Ollama + qwen2.5:3b on this computer
-#   start.bat 1b              Ollama + gemma3:1b on this computer
+#   start.bat 3b              a local model from the list below
+#   start.bat ollama:NAME     any Ollama model, e.g. ollama:llama3.2:3b
 param([string]$Choice = "", [string]$Link = "")
+
+# ===== ADD YOUR OWN MODELS HERE =====================================================
+# One line per model:  "key|ollama-model-name|label|note|download size"
+# (keep this list the same as in start.sh)
+$Models = @(
+  "3b|qwen2.5:3b|Qwen 2.5 3B|balanced default, decent Arabic|~1.9 GB",
+  "1b|gemma3:1b|Gemma 3 1B|smallest and fastest, weaker (esp. Arabic)|~0.8 GB",
+  "4b|gemma3:4b|Gemma 3 4B|better Arabic, still light|~3.3 GB",
+  "7b|qwen2.5:7b|Qwen 2.5 7B|smartest here, wants 8 GB+ RAM|~4.7 GB"
+)
+# =====================================================================================
+
 $ErrorActionPreference = "Continue"
 Set-Location -Path $PSScriptRoot
 $EnvFile = Join-Path $PSScriptRoot ".env"
@@ -27,30 +39,38 @@ if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
 }
 docker info *> $null
 if ($LASTEXITCODE -ne 0) { Write-Host "Docker is installed but not running. Start Docker Desktop and run this again."; exit 1 }
+New-Item -ItemType Directory -Force -Path (Join-Path $PSScriptRoot "data\library"), (Join-Path $PSScriptRoot "data\tmp") | Out-Null
 
 if (-not $Choice) {
-  $last = Get-Val "LUMI_CHOICE"; if (-not $last) { $last = "1" }
+  $last = Get-Val "LUMI_CHOICE"; if (-not $last) { $last = "remote" }
   Write-Host ""
   Write-Host "  Lumi - how should I think this time?"
   Write-Host ""
-  Write-Host "   1) Remote GPU         Kaggle / Colab / cloud link. Nothing heavy downloaded here."
-  Write-Host "   2) Ollama qwen2.5:3b   runs on this computer (about 3 GB the first time)"
-  Write-Host "   3) Ollama gemma3:1b    smallest and lightest (about 2 GB the first time)"
+  Write-Host "   1) Remote GPU            Kaggle / Colab / cloud link. Nothing heavy downloaded here."
+  $n = 2; $def = 1
+  foreach ($m in $Models) {
+    $f = $m.Split("|")
+    Write-Host ("   {0}) Ollama {1,-14} {2}  ({3})" -f $n, $f[1], $f[3], $f[4])
+    if ($f[0] -eq $last) { $def = $n }
+    $n++
+  }
   Write-Host ""
-  $pick = Read-Host "  Press 1, 2 or 3 and Enter [$last]"
-  if (-not $pick) { $pick = $last }
-  switch ($pick) { "1" { $Choice = "remote" } "2" { $Choice = "3b" } "3" { $Choice = "1b" } default { Write-Host "  I didn't understand '$pick'."; exit 1 } }
+  $pick = Read-Host "  Type a number and press Enter [$def]"
+  if (-not $pick) { $pick = "$def" }
+  if ($pick -eq "1") { $Choice = "remote" }
+  elseif ($pick -match "^\d+$" -and [int]$pick -ge 2 -and [int]$pick -le ($Models.Count + 1)) { $Choice = $Models[[int]$pick - 2].Split("|")[0] }
+  else { Write-Host "  I didn't understand '$pick'."; exit 1 }
 }
 
-$model = "qwen2.5:3b"; $num = "2"
-switch -Regex ($Choice) {
-  "^(remote|1)$" { $mode = "remote"; $num = "1"; $m = Get-Val "LUMI_MODEL"; if ($m) { $model = $m } }
-  "^(3b|2)$"     { $mode = "local"; $model = "qwen2.5:3b"; $num = "2" }
-  "^(1b|3)$"     { $mode = "local"; $model = "gemma3:1b"; $num = "3" }
-  "^ollama:"     { $mode = "local"; $model = $Choice.Substring(7); $num = "2" }
-  default        { Write-Host "Unknown option '$Choice'. Use: remote | 3b | 1b | ollama:NAME"; exit 1 }
+$mode = ""; $model = ""; $key = ""
+if ($Choice -eq "remote") {
+  $mode = "remote"; $key = "remote"; $model = Get-Val "LUMI_MODEL"; if (-not $model) { $model = "qwen2.5:3b" }
+} elseif ($Choice.StartsWith("ollama:")) {
+  $mode = "local"; $model = $Choice.Substring(7); $key = "custom"
+} else {
+  foreach ($m in $Models) { $f = $m.Split("|"); if ($f[0] -eq $Choice) { $mode = "local"; $model = $f[1]; $key = $Choice } }
 }
-# note: for "remote" the pattern ^(remote|1)$ matches before the others, so a literal "1" means remote when passed as an argument
+if (-not $mode) { Write-Host "Unknown option '$Choice'. Use: remote | ollama:NAME | a key from the Models list in start.ps1"; exit 1 }
 
 if ($mode -eq "remote") {
   $saved = Get-Val "LUMI_REMOTE_URL"
@@ -68,7 +88,7 @@ if ($mode -eq "remote") {
 }
 Put-Val "LUMI_MODE" $mode
 Put-Val "LUMI_MODEL" $model
-Put-Val "LUMI_CHOICE" $num
+Put-Val "LUMI_CHOICE" $key
 
 Write-Host ""
 if ($mode -eq "remote") {
